@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>자대청 제4대 부대표 후보 기호 2번 오정훈</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at center, #44474b 0%, #24272b 65%, #151719 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+}
+
+/* 책 전체 */
+.book-area {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 2200px;
+    position: relative;
+    padding: 35px;
+}
+
+/* 책 */
+.book {
+    position: relative;
+    width: min(85vw, 1100px);
+    height: min(85vh, 780px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+}
+
+/* 페이지 */
+.page {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.page img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    box-shadow:
+        0 12px 35px rgba(0,0,0,0.45),
+        0 2px 5px rgba(0,0,0,0.3);
+}
+
+/* 넘기는 애니메이션 */
+.page.flip-next {
+    animation: flipNext 0.75s cubic-bezier(.55,.05,.25,1) forwards;
+    z-index: 10;
+}
+
+.page.flip-prev {
+    animation: flipPrev 0.75s cubic-bezier(.55,.05,.25,1) forwards;
+    z-index: 10;
+}
+
+@keyframes flipNext {
+    0% {
+        transform: rotateY(0deg);
+        filter: brightness(1);
+    }
+
+    45% {
+        filter: brightness(0.72);
+    }
+
+    100% {
+        transform: rotateY(-180deg);
+        filter: brightness(1);
+    }
+}
+
+@keyframes flipPrev {
+    0% {
+        transform: rotateY(0deg);
+        filter: brightness(1);
+    }
+
+    45% {
+        filter: brightness(0.72);
+    }
+
+    100% {
+        transform: rotateY(180deg);
+        filter: brightness(1);
+    }
+}
+
+/* 책의 그림자 */
+.book::after {
+    content: "";
+    position: absolute;
+    bottom: -20px;
+    left: 10%;
+    width: 80%;
+    height: 20px;
+    background: rgba(0,0,0,0.4);
+    filter: blur(18px);
+    border-radius: 50%;
+    z-index: -1;
+}
+
+/* 좌우 클릭 영역 */
+.click-area {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 15%;
+    z-index: 20;
+    cursor: pointer;
+}
+
+.click-left {
+    left: 0;
+}
+
+.click-right {
+    right: 0;
+}
+
+/* 페이지 번호 */
+.page-number {
+    position: fixed;
+    bottom: 17px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.65);
+    font-size: 12px;
+    letter-spacing: 2px;
+    z-index: 30;
+}
+
+/* 모바일 */
+@media (max-width: 600px) {
+
+    .book-area {
+        padding: 10px;
+    }
+
+    .book {
+        width: 90vw;
+        height: 85dvh;
+    }
+
+    .click-area {
+        width: 12%;
+    }
+
+    .page-number {
+        bottom: 10px;
+        font-size: 11px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="book-area">
+
+    <div class="book" id="book">
+
+        <div class="page" id="currentPage">
+            <img src="page1.png" alt="공약자료집 페이지">
+        </div>
+
+        <div class="click-area click-left"
+             onclick="turnPage(-1)"></div>
+
+        <div class="click-area click-right"
+             onclick="turnPage(1)"></div>
+
+    </div>
+
+</div>
+
+<div class="page-number" id="pageNumber">
+    01 / 04
+</div>
+
+
+<script>
+
+const imageFiles = [
+    "page1.png",
+    "page2.png",
+    "page3.png",
+    "page4.png"
+];
+
+let currentIndex = 0;
+let isAnimating = false;
+
+const book = document.getElementById("book");
+const pageNumber = document.getElementById("pageNumber");
+
+function updatePageNumber() {
+    pageNumber.textContent =
+        String(currentIndex + 1).padStart(2, "0") +
+        " / " +
+        String(imageFiles.length).padStart(2, "0");
+}
+
+function turnPage(direction) {
+
+    if (isAnimating) return;
+
+    isAnimating = true;
+
+    const oldPage = document.getElementById("currentPage");
+
+    const nextIndex =
+        (currentIndex + direction + imageFiles.length)
+        % imageFiles.length;
+
+    const newPage = document.createElement("div");
+    newPage.className = "page";
+
+    const newImage = document.createElement("img");
+    newImage.src = imageFiles[nextIndex];
+    newImage.alt = "공약자료집 페이지";
+
+    newPage.appendChild(newImage);
+
+    // 새 페이지를 뒤쪽에 배치
+    if (direction === 1) {
+        newPage.style.zIndex = "1";
+        oldPage.style.zIndex = "5";
+        oldPage.style.transformOrigin = "left center";
+        oldPage.classList.add("flip-next");
+    } else {
+        newPage.style.zIndex = "5";
+        oldPage.style.zIndex = "1";
+        oldPage.style.transformOrigin = "right center";
+        oldPage.classList.add("flip-prev");
+    }
+
+    book.appendChild(newPage);
+
+    // 다음 페이지를 표시
+    if (direction === 1) {
+        newPage.style.zIndex = "1";
+        oldPage.style.zIndex = "5";
+    } else {
+        newPage.style.zIndex = "5";
+        oldPage.style.zIndex = "1";
+    }
+
+    currentIndex = nextIndex;
+    updatePageNumber();
+
+    setTimeout(() => {
+
+        oldPage.remove();
+
+        newPage.id = "currentPage";
+        newPage.style.zIndex = "2";
+        newPage.style.transform = "none";
+
+        isAnimating = false;
+
+    }, 750);
+
+}
+
+// 키보드
+document.addEventListener("keydown", function(e) {
+
+    if (e.key === "ArrowRight") {
+        turnPage(1);
+    }
+
+    if (e.key === "ArrowLeft") {
+        turnPage(-1);
+    }
+
+});
+
+// 모바일 스와이프
+let touchStartX = 0;
+let touchStartY = 0;
+
+book.addEventListener("touchstart", function(e) {
+
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+
+}, { passive: true });
+
+book.addEventListener("touchend", function(e) {
+
+    const touchEndX = e.changedTouches[0].screenX;
+    const touchEndY = e.changedTouches[0].screenY;
+
+    const diffX = touchEndX - touchStartX;
+    const diffY = touchEndY - touchStartY;
+
+    if (Math.abs(diffX) > 45 &&
+        Math.abs(diffX) > Math.abs(diffY)) {
+
+        if (diffX < 0) {
+            turnPage(1);
+        } else {
+            turnPage(-1);
+        }
+    }
+
+}, { passive: true });
+
+updatePageNumber();
+
+</script>
+
+</body>
+</html>
